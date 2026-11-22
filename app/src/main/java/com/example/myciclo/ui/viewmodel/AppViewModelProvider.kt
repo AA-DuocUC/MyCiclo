@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.myciclo.MyApplication
 import com.example.myciclo.data.room.AppDatabase
+import com.example.myciclo.utils.idDeUsuario
 
 object AppViewModelProvider {
     val Factory = viewModelFactory {
@@ -23,14 +24,21 @@ object AppViewModelProvider {
         initializer {
             val db = AppDatabase.getInstance(myApplication().applicationContext)
             DiarioViewModel(
-                db.registroDiarioDao()
+                db.registroDiarioDao(),
+                usuarioIdActual = idDeUsuario(myApplication().container.sesionRepository.emailActual.value)
             )
         }
         initializer {
             val db = AppDatabase.getInstance(myApplication().applicationContext)
             CalendarioViewModel(
                 db.eventoCicloDao(),
-                db.registroDiarioDao()
+                db.registroDiarioDao(),
+                usuarioIdActual = idDeUsuario(myApplication().container.sesionRepository.emailActual.value)
+            )
+        }
+        initializer {
+            EducacionViewModel(
+                myApplication().container.educacionRepository
             )
         }
     }

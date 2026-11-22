@@ -11,9 +11,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     entities = [
         UsuarioEntity::class,
         RegistroDiarioEntity::class,
-        EventoCicloEntity::class
+        EventoCicloEntity::class,
+        GuiaEntity::class,
+        FaqEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,6 +23,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun usuarioDao(): UsuarioDao
     abstract fun registroDiarioDao(): RegistroDiarioDao
     abstract fun eventoCicloDao(): EventoCicloDao
+    abstract fun educacionDao(): EducacionDao
 
     companion object {
         @Volatile
@@ -43,6 +46,21 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // Agrega las tablas de contenido educativo (guías y FAQ) sin borrar nada existente.
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `guias` (`id` INTEGER NOT NULL, `titulo` TEXT NOT NULL, " +
+                        "`resumen` TEXT NOT NULL, `contenido` TEXT NOT NULL, `categoria` TEXT NOT NULL, " +
+                        "PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `faqs` (`id` INTEGER NOT NULL, `pregunta` TEXT NOT NULL, " +
+                        "`respuesta` TEXT NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -50,7 +68,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "app_database_v2"
                 )
-                    .addMigrations(MIGRATION_4_5)
+                    .addMigrations(MIGRATION_4_5, MIGRATION_5_6)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

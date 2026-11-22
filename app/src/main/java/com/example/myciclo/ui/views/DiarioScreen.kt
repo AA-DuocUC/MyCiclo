@@ -59,7 +59,7 @@ fun DiarioScreen(viewModel: DiarioViewModel) {
     val context = LocalContext.current
 
     var diaText by remember { mutableStateOf("") }
-    var opcionSaliva by remember { mutableStateOf("Sin helechos (Infértil)") }
+    var opcionSaliva by remember { mutableStateOf("Sin helechos") }
     var notasText by remember { mutableStateOf("") }
 
     // Foto ya tomada (lista para guardar con el registro) y foto en proceso de captura
@@ -68,8 +68,8 @@ fun DiarioScreen(viewModel: DiarioViewModel) {
     var fotoAmpliada by remember { mutableStateOf<String?>(null) }
 
     val opcionesSaliva = listOf(
-        "Sin helechos (Infértil)",
-        "Patrón de helechos (Fértil)",
+        "Sin helechos",
+        "Patrón de helechos",
         "Patrón marcado (Pico Ovulación)"
     )
 

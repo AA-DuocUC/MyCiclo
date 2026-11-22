@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myciclo.data.room.RegistroDiarioDao
 import com.example.myciclo.data.room.RegistroDiarioEntity
+import com.example.myciclo.utils.esEstadoConHelechos
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,8 +13,8 @@ import kotlinx.coroutines.launch
 const val ID_USUARIO_INVITADO = 0L
 
 data class EstadoDiarioUI(
-    val estadoFertilidad: String = "Infértil / Fase Folicular Temprana",
-    val mensajeDiagnostico: String = "No se detecta patrón de helechos. Probabilidad baja de ovulación.",
+    val estadoFertilidad: String = "Fase folicular temprana",
+    val mensajeDiagnostico: String = "Aún no se detecta patrón de helechos.",
     val colorAlertaHex: Long = 0xFF4CAF50,
     val diasRestantesVentana: Int = 0,
     val enVentanaFertil: Boolean = false,
@@ -74,7 +75,7 @@ class DiarioViewModel(
         val ultimoRegistro = registrosOrdenados.first()
 
         val registroPrimerHelecho = registrosOrdenados.lastOrNull {
-            it.estadoCristalizacion.contains("Helecho", ignoreCase = true)
+            esEstadoConHelechos(it.estadoCristalizacion)
         }
 
         if (registroPrimerHelecho != null) {
@@ -88,7 +89,7 @@ class DiarioViewModel(
 
                 _uiState.value = EstadoDiarioUI(
                     estadoFertilidad = "VENTANA FÉRTIL ACTIVA (Día $diaVentana de 8)",
-                    mensajeDiagnostico = "⚠️ ALTA FERTILIDAD: Se detectó cristalización de estrógenos. Te quedan $diasRestantes días de máxima probabilidad de ovulación.",
+                    mensajeDiagnostico = "Se detectó patrón de helechos: estás en tu ventana fértil. Te quedan $diasRestantes días de seguimiento.",
                     colorAlertaHex = 0xFFE91E63,
                     diasRestantesVentana = diasRestantes,
                     enVentanaFertil = true,
@@ -102,15 +103,15 @@ class DiarioViewModel(
             ultimoRegistro.diaDelCiclo in 1..5 -> {
                 _uiState.value = EstadoDiarioUI(
                     estadoFertilidad = "Fase Menstrual (Día ${ultimoRegistro.diaDelCiclo})",
-                    mensajeDiagnostico = "Periodo de sangrado. Nivel bajo de estrógenos. Infértil.",
+                    mensajeDiagnostico = "Periodo de sangrado. Niveles bajos de estrógeno; habitualmente no se observan helechos.",
                     colorAlertaHex = 0xFF2196F3,
                     registros = registros
                 )
             }
             ultimoRegistro.estadoCristalizacion.contains("Sin helechos", ignoreCase = true) -> {
                 _uiState.value = EstadoDiarioUI(
-                    estadoFertilidad = "Periodo Infértil / Seguros",
-                    mensajeDiagnostico = "Saliva con estructura amorfa/puntos. No hay estrógenos altos.",
+                    estadoFertilidad = "Sin helechos observados",
+                    mensajeDiagnostico = "Saliva con estructura amorfa o puntos. EVA no es un método anticonceptivo.",
                     colorAlertaHex = 0xFF4CAF50,
                     registros = registros
                 )
@@ -118,7 +119,7 @@ class DiarioViewModel(
             else -> {
                 _uiState.value = EstadoDiarioUI(
                     estadoFertilidad = "Fase Lútea / Post-Ovulatoria",
-                    mensajeDiagnostico = "Ventana fértil finalizada. Probabilidad baja de concepción hasta el próximo ciclo.",
+                    mensajeDiagnostico = "El seguimiento de la ventana fértil de este ciclo finalizó. EVA no es un método anticonceptivo.",
                     colorAlertaHex = 0xFF9C27B0,
                     registros = registros
                 )

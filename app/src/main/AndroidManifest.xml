@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Necesario para descargar guías y FAQ desde el servidor -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Permiso para mostrar el recordatorio diario (Android 13+) y reprogramarlo al encender el teléfono -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- La cámara es opcional: la app también se puede instalar en equipos sin cámara -->
     <uses-feature
         android:name="android.hardware.camera"
@@ -16,7 +23,8 @@
 
     <application
         android:name=".MyApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -37,6 +45,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Muestra la notificación del recordatorio diario -->
+        <receiver
+            android:name=".recordatorio.RecordatorioReceiver"
+            android:exported="false" />
+
+        <!-- Vuelve a programar el recordatorio cuando se reinicia el teléfono -->
+        <receiver
+            android:name=".recordatorio.ArranqueReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Entrega a la cámara una dirección segura para guardar la foto -->
         <provider
