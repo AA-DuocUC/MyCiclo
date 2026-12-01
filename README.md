@@ -37,8 +37,6 @@ myCiclo SpA es un emprendimiento FemTech chileno que desarrolla **EVA**, un disp
 | Recordatorio diario | Notificación local configurable (hora y minutos) para realizar la observación. |
 | Privacidad | Los datos del diario viven solo en el teléfono (Room) y la app bloquea capturas de pantalla. |
 
-### scrennshot
-<img width="403" height="837" alt="image" src="https://github.com/user-attachments/assets/13bed316-c197-44ae-81be-2f089c142350" />
 
 
 ### Arquitectura
